@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laporan UAS - RESTful API Film | Kelompok 5</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#070b14;--bg2:#0d1220;--bg3:#111827;--bg4:#1a2235;--bg5:#222e45;
+  --text:#f0f4ff;--text2:#9aa5be;--text3:#5a6480;
+  --border:#1e2d45;--border2:#2a3d5c;
+  --primary:#06b6d4;--primary2:#22d3ee;--primary-bg:rgba(6,182,212,.1);--primary-border:rgba(6,182,212,.25);
+  --violet:#8b5cf6;--violet2:#a78bfa;--violet-bg:rgba(139,92,246,.1);--violet-border:rgba(139,92,246,.25);
+  --emerald:#10b981;--emerald2:#34d399;--emerald-bg:rgba(16,185,129,.1);--emerald-border:rgba(16,185,129,.25);
+  --rose:#f43f5e;--rose2:#fb7185;--rose-bg:rgba(244,63,94,.1);--rose-border:rgba(244,63,94,.25);
+  --amber:#f59e0b;--amber2:#fbbf24;--amber-bg:rgba(245,158,11,.1);--amber-border:rgba(245,158,11,.25);
+  --sky:#0ea5e9;--sky2:#38bdf8;--sky-bg:rgba(14,165,233,.1);--sky-border:rgba(14,165,233,.25);
+  --orange:#ea580c;--orange2:#fb923c;--orange-bg:rgba(234,88,12,.1);--orange-border:rgba(234,88,12,.25);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);line-height:1.7}
+code{font-family:'Fira Code',monospace;font-size:12px;background:var(--bg4);border:1px solid var(--border2);border-radius:4px;padding:1px 6px;color:var(--primary2)}
+
+/* ── LAYOUT ── */
+.wrap{display:flex;min-height:100vh}
+.nav{width:258px;min-width:258px;background:var(--bg2);border-right:1px solid var(--border);position:fixed;top:0;left:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column}
+.content{margin-left:258px;padding:2.5rem 3rem 6rem;max-width:870px}
+
+/* ── NAV ── */
+.nav-top{padding:1.25rem 1rem;border-bottom:1px solid var(--border)}
+.nav-logo{display:flex;align-items:center;gap:8px;margin-bottom:.5rem}
+.nav-logo-icon{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--primary),var(--violet));display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.nav-logo-text{font-size:12px;font-weight:700;color:var(--text);letter-spacing:-.01em}
+.nav-subtitle{font-size:11px;color:var(--text3)}
+.nav-progress{padding:.75rem 1rem;border-bottom:1px solid var(--border);background:rgba(6,182,212,.04)}
+.np-label{display:flex;justify-content:space-between;font-size:10.5px;color:var(--text3);margin-bottom:5px}
+.np-bar{height:3px;background:var(--border2);border-radius:2px;overflow:hidden}
+.np-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--primary),var(--violet));border-radius:2px;transition:width .4s}
+.nav-body{flex:1;padding:.5rem 0 1.5rem;overflow-y:auto}
+.nav-section{font-size:9.5px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;padding:.75rem 1rem .3rem}
+.nav-item{display:flex;align-items:center;gap:8px;padding:5px 1rem;font-size:12px;color:var(--text2);border-left:2px solid transparent;transition:all .15s;text-decoration:none;cursor:pointer}
+.nav-item:hover{background:var(--bg4);color:var(--text);border-left-color:var(--border2)}
+.nav-item.on{background:rgba(6,182,212,.08);color:var(--primary2);border-left-color:var(--primary)}
+.nav-item.checked .ni-dot{background:var(--emerald2);box-shadow:0 0 6px rgba(52,211,153,.5)}
+.ni-dot{width:6px;height:6px;border-radius:50%;background:var(--border2);flex-shrink:0;transition:all .2s}
+.ni-num{width:18px;height:18px;border-radius:6px;background:var(--bg4);border:1px solid var(--border2);font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--text3)}
+.ni-tag{font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;margin-left:auto}
+.tag-pub{background:var(--emerald-bg);color:var(--emerald2);border:1px solid var(--emerald-border)}
+.tag-err{background:var(--rose-bg);color:var(--rose2);border:1px solid var(--rose-border)}
+.tag-warn{background:var(--amber-bg);color:var(--amber2);border:1px solid var(--amber-border)}
+
+/* ── MEMBER CARD ── */
+.member-banner{background:linear-gradient(135deg,#06111f 0%,#0d1f3c 50%,#06111f 100%);border:1px solid var(--primary-border);border-radius:20px;padding:2rem;margin-bottom:2.5rem;position:relative;overflow:hidden}
+.member-banner::before{content:'';position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(6,182,212,.12) 0%,transparent 70%)}
+.member-banner::after{content:'';position:absolute;bottom:-40px;left:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(139,92,246,.1) 0%,transparent 70%)}
+.member-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.5rem;position:relative;z-index:1}
+.member-badge{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:700;color:var(--primary2);background:var(--primary-bg);border:1px solid var(--primary-border);border-radius:20px;padding:4px 12px}
+.member-course{text-align:right}
+.member-course-label{font-size:10px;color:var(--text3);margin-bottom:2px}
+.member-course-name{font-size:12px;font-weight:600;color:var(--text2)}
+.member-title{font-size:22px;font-weight:800;color:var(--text);margin-bottom:.3rem;position:relative;z-index:1}
+.member-subtitle{font-size:13px;color:var(--text2);margin-bottom:1.5rem;position:relative;z-index:1}
+.member-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;position:relative;z-index:1}
+.member-card{background:rgba(255,255,255,.03);border:1px solid var(--border2);border-radius:12px;padding:.75rem;text-align:center;transition:border-color .2s}
+.member-card:hover{border-color:var(--primary-border)}
+.member-avatar{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--primary),var(--violet));font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto .5rem;color:#fff}
+.member-name{font-size:10.5px;font-weight:600;color:var(--text);line-height:1.3;margin-bottom:3px}
+.member-nim{font-size:9.5px;color:var(--text3);font-family:'Fira Code',monospace}
+
+/* ── HERO ── */
+.hero{margin-bottom:2.5rem;padding-bottom:2rem;border-bottom:1px solid var(--border)}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:var(--violet2);background:var(--violet-bg);border:1px solid var(--violet-border);border-radius:20px;padding:4px 12px;margin-bottom:.875rem}
+.hero h1{font-size:26px;font-weight:800;line-height:1.3;margin-bottom:.75rem;letter-spacing:-.02em}
+.hero h1 span{background:linear-gradient(90deg,var(--primary),var(--violet2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-desc{font-size:13.5px;color:var(--text2);line-height:1.85;max-width:640px;margin-bottom:1.25rem}
+.tech-row{display:flex;gap:8px;flex-wrap:wrap}
+.tech-pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:5px 12px;border-radius:8px;border:1px solid var(--border2);color:var(--text2);background:var(--bg3)}
+.tech-pill.tp-cyan{border-color:var(--primary-border);color:var(--primary2);background:var(--primary-bg)}
+.tech-pill.tp-violet{border-color:var(--violet-border);color:var(--violet2);background:var(--violet-bg)}
+.tech-pill.tp-emerald{border-color:var(--emerald-border);color:var(--emerald2);background:var(--emerald-bg)}
+.tech-pill.tp-amber{border-color:var(--amber-border);color:var(--amber2);background:var(--amber-bg)}
+.tech-pill.tp-orange{border-color:var(--orange-border);color:var(--orange2);background:var(--orange-bg)}
+
+/* ── SECTIONS ── */
+.sec{margin-bottom:3rem;scroll-margin-top:1.5rem}
+.sec-header{display:flex;align-items:center;gap:12px;margin-bottom:1.25rem}
+.sec-num{width:32px;height:32px;border-radius:10px;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;background:linear-gradient(135deg,var(--primary),var(--violet))}
+h2{font-size:19px;font-weight:700;letter-spacing:-.01em}
+h3{font-size:14px;font-weight:700;color:var(--text);margin:1.5rem 0 .6rem}
+p{font-size:13.5px;color:var(--text2);line-height:1.8;margin-bottom:.65rem}
+.divider{border:none;border-top:1px solid var(--border);margin:2.5rem 0}
+
+/* ── TABLE ── */
+.tbl-wrap{border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:1rem 0}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:10px;font-weight:700;color:var(--text3);padding:9px 14px;background:var(--bg3);border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.06em}
+td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text2);font-size:13px;vertical-align:top}
+tr:last-child td{border-bottom:none}
+td:first-child{font-weight:600;color:var(--text)}
+tr:hover td{background:rgba(255,255,255,.015)}
+
+/* ── CODE ── */
+.code-box{background:#050a12;border:1px solid var(--border);border-radius:12px;overflow:hidden;margin:.75rem 0}
+.code-bar{display:flex;align-items:center;padding:8px 14px;background:var(--bg3);border-bottom:1px solid var(--border)}
+.code-dots{display:flex;gap:5px;margin-right:10px}
+.cd{width:10px;height:10px;border-radius:50%}
+.cd-r{background:#ff5f57}
+.cd-y{background:#febc2e}
+.cd-g{background:#28c840}
+.code-fname{font-size:11px;font-weight:600;color:var(--text3);font-family:'Fira Code',monospace}
+.copy-btn{margin-left:auto;font-size:10.5px;font-weight:600;color:var(--text3);background:none;border:1px solid var(--border2);border-radius:5px;padding:3px 9px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:all .15s}
+.copy-btn:hover{border-color:var(--primary-border);color:var(--primary2)}
+.copy-btn.ok{border-color:var(--emerald-border);color:var(--emerald2)}
+pre{padding:1.1rem 1.25rem;overflow-x:auto;font-family:'Fira Code',monospace;font-size:12.5px;line-height:1.85;color:#cdd6f4}
+pre .c{color:#45505a}
+pre .k{color:#cba6f7}
+pre .kw{color:#89b4fa}
+pre .s{color:#a6e3a1}
+pre .fn{color:#89dceb}
+pre .num{color:#f9e2af}
+pre .key{color:#89b4fa}
+pre .str{color:#a6e3a1}
+
+/* ── TREE ── */
+.filetree{background:#050a12;border:1px solid var(--border);border-radius:12px;padding:1.25rem 1.5rem;font-family:'Fira Code',monospace;font-size:12.5px;line-height:2.1;color:var(--text2)}
+.filetree .fd{color:var(--text);font-weight:600}
+.filetree .fj{color:#f9e2af}
+.filetree .fc{color:var(--text3)}
+
+/* ── STEPS ── */
+.steps{display:flex;flex-direction:column;gap:1.1rem;margin:1rem 0}
+.step-row{display:flex;gap:14px}
+.step-num{width:28px;height:28px;border-radius:9px;background:linear-gradient(135deg,var(--primary),var(--violet));font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;margin-top:2px}
+.step-body .st{font-size:13.5px;font-weight:700;color:var(--text);margin-bottom:3px}
+.step-body .sd{font-size:13px;color:var(--text2);line-height:1.7}
+
+/* ── CALLOUT ── */
+.callout{display:flex;gap:10px;border-radius:10px;padding:.875rem 1rem;font-size:13px;color:var(--text2);margin:.75rem 0}
+.callout-info{background:var(--sky-bg);border:1px solid var(--sky-border)}
+.callout-warn{background:var(--amber-bg);border:1px solid var(--amber-border)}
+.callout-success{background:var(--emerald-bg);border:1px solid var(--emerald-border)}
+.callout-icon{font-size:15px;flex-shrink:0;margin-top:1px}
+
+/* ── METHOD PILLS ── */
+.mp{display:inline-flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:700;font-family:'Fira Code',monospace;padding:2px 9px;border-radius:5px;min-width:56px}
+.GET{background:var(--emerald-bg);color:var(--emerald2);border:1px solid var(--emerald-border)}
+.POST{background:var(--sky-bg);color:var(--sky2);border:1px solid var(--sky-border)}
+.PUT{background:var(--amber-bg);color:var(--amber2);border:1px solid var(--amber-border)}
+.PATCH{background:var(--violet-bg);color:var(--violet2);border:1px solid var(--violet-border)}
+.DELETE{background:var(--rose-bg);color:var(--rose2);border:1px solid var(--rose-border)}
+
+/* ── STATUS BADGES ── */
+.sb{display:inline-flex;font-size:10px;font-weight:700;font-family:'Fira Code',monospace;padding:2px 8px;border-radius:5px}
+.s200{background:var(--emerald-bg);color:var(--emerald2);border:1px solid var(--emerald-border)}
+.s201{background:var(--sky-bg);color:var(--sky2);border:1px solid var(--sky-border)}
+.s400{background:var(--orange-bg);color:var(--orange2);border:1px solid var(--orange-border)}
+.s401{background:var(--amber-bg);color:var(--amber2);border:1px solid var(--amber-border)}
+.s404{background:var(--rose-bg);color:var(--rose2);border:1px solid var(--rose-border)}
+.s409{background:var(--rose-bg);color:var(--rose2);border:1px solid var(--rose-border)}
+.s-pub{background:var(--emerald-bg);color:var(--emerald2);border:1px solid var(--emerald-border)}
+.s-auth{background:var(--violet-bg);color:var(--violet2);border:1px solid var(--violet-border)}
+
+/* ── TEST CARDS ── */
+.tcard{background:var(--bg2);border:1px solid var(--border);border-radius:16px;margin-bottom:1.5rem;overflow:hidden;transition:border-color .2s}
+.tcard:hover{border-color:var(--border2)}
+.tcard.done{border-color:var(--emerald-border)}
+.tcard.done .tc-head{background:rgba(16,185,129,.04)}
+.tc-head{padding:1rem 1.25rem;border-bottom:1px solid var(--border);background:var(--bg3);display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.tc-meta{flex:1}
+.tc-label{font-size:9.5px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:3px;display:flex;align-items:center;gap:6px}
+.tc-title{font-size:14px;font-weight:700;color:var(--text)}
+.tc-tags{display:flex;gap:5px;flex-shrink:0;margin-top:2px}
+.tc-body{padding:1.25rem}
+.req-area{background:var(--bg4);border:1px solid var(--border);border-radius:10px;padding:1rem 1.25rem;margin:.75rem 0}
+.req-line{display:flex;align-items:flex-start;gap:10px;padding:4px 0;font-size:13px}
+.rl-key{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;width:68px;flex-shrink:0;padding-top:3px}
+.url-box{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border2);border-radius:7px;padding:5px 10px;flex:1;font-family:'Fira Code',monospace;font-size:12px;color:var(--text)}
+.url-box button{margin-left:auto;font-size:10px;font-weight:600;color:var(--text3);background:none;border:none;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;padding:2px 4px;white-space:nowrap}
+.url-box button:hover{color:var(--primary2)}
+.hdr-text{font-family:'Fira Code',monospace;font-size:12px;color:var(--text2)}
+.hdr-k{color:var(--amber2)}
+.hdr-v{color:var(--emerald2)}
+.done-btn{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--text3);background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:6px 14px;cursor:pointer;margin-top:.875rem;transition:all .2s;font-family:'Plus Jakarta Sans',sans-serif}
+.done-btn:hover{border-color:var(--emerald-border);color:var(--emerald2);background:var(--emerald-bg)}
+.done-btn.done{border-color:var(--emerald-border);color:var(--emerald2);background:var(--emerald-bg)}
+.done-ico{width:15px;height:15px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:8px}
+
+/* ── FLOW STEPS ── */
+.flow{display:flex;flex-direction:column;gap:4px;margin:1rem 0}
+.flow-item{display:flex;align-items:center;gap:10px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:13px}
+.flow-n{width:22px;height:22px;border-radius:6px;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.fn-primary{background:var(--primary);color:#fff}
+.fn-muted{background:var(--bg5);color:var(--text2)}
+.fn-warning{background:var(--amber);color:#000}
+.fn-success{background:var(--emerald);color:#fff}
+
+/* ── METHOD GRID ── */
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:1rem 0}
+.mcard{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:1rem}
+.mcard-top{display:flex;align-items:center;gap:8px;margin-bottom:.5rem;flex-wrap:wrap}
+.idm{font-size:9px;font-weight:700;padding:1px 6px;border-radius:4px;margin-left:auto}
+.idm-yes{background:var(--emerald-bg);color:var(--emerald2);border:1px solid var(--emerald-border)}
+.idm-no{background:var(--rose-bg);color:var(--rose2);border:1px solid var(--rose-border)}
+.mcard-desc{font-size:12.5px;color:var(--text2);line-height:1.65}
+
+/* ── LEVEL ── */
+.lv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:1rem 0}
+.lv-card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:.875rem;text-align:center}
+.lv-card.lv-on{border-color:var(--primary);background:rgba(6,182,212,.08)}
+.lv-n{font-size:22px;font-weight:800;color:var(--text3)}
+.lv-on .lv-n{color:var(--primary2)}
+.lv-name{font-size:12px;font-weight:700;color:var(--text);margin:3px 0}
+.lv-desc{font-size:11px;color:var(--text3);line-height:1.5}
+
+/* ── TIPS ── */
+.tip-card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:1rem 1.25rem;margin-bottom:.875rem}
+.tip-top{display:flex;align-items:center;gap:8px;margin-bottom:.4rem}
+.tip-icon{font-size:16px}
+.tip-title{font-size:13px;font-weight:700;color:var(--text)}
+.tip-desc{font-size:13px;color:var(--text2);line-height:1.7}
+
+/* ── FOOTER ── */
+.footer{margin-top:3rem;padding:1.5rem 0;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text3)}
+
+@media(max-width:768px){
+  .nav{display:none}
+  .content{margin-left:0;padding:1.5rem 1rem}
+  .member-grid{grid-template-columns:repeat(2,1fr)}
+  .mgrid,.lv-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ── NAVIGASI ── -->
+<aside class="nav">
+  <div class="nav-top">
+    <div class="nav-logo">
+      <div class="nav-logo-icon">🎬</div>
+      <div>
+        <div class="nav-logo-text">Film Movies API</div>
+        <div class="nav-subtitle">UAS Integrasi Sistem 2026</div>
+      </div>
+    </div>
+  </div>
+  <div class="nav-progress">
+    <div class="np-label"><span>Progres Pengujian</span><span id="ptxt">0/22</span></div>
+    <div class="np-bar"><div class="np-fill" id="pfill"></div></div>
+  </div>
+  <div class="nav-body">
+    <div class="nav-section">Dokumentasi</div>
+    <a class="nav-item" href="#kelompok"><span class="ni-num">★</span>Anggota Kelompok</a>
+    <a class="nav-item" href="#pendahuluan"><span class="ni-num">1</span>Pendahuluan</a>
+    <a class="nav-item" href="#environment"><span class="ni-num">2</span>Persiapan Environment</a>
+    <a class="nav-item" href="#struktur"><span class="ni-num">3</span>Struktur Project</a>
+    <a class="nav-item" href="#konsep"><span class="ni-num">4</span>Konsep & Kode</a>
+    <a class="nav-item" href="#server"><span class="ni-num">5</span>Menjalankan Server</a>
+
+    <div class="nav-section">🎬 Movies API (M1–M15)</div>
+    <a class="nav-item" href="#m1"><span class="ni-dot"></span>M1 · Root Server <span class="ni-tag tag-pub">Public</span></a>
+    <a class="nav-item" href="#m2"><span class="ni-dot"></span>M2 · Dokumentasi</a>
+    <a class="nav-item" href="#m3"><span class="ni-dot"></span>M3 · Tanpa API Key <span class="ni-tag tag-err">401</span></a>
+    <a class="nav-item" href="#m4"><span class="ni-dot"></span>M4 · Get Semua Film</a>
+    <a class="nav-item" href="#m5"><span class="ni-dot"></span>M5 · Filter Genre</a>
+    <a class="nav-item" href="#m6"><span class="ni-dot"></span>M6 · Filter Tahun</a>
+    <a class="nav-item" href="#m7"><span class="ni-dot"></span>M7 · Pagination</a>
+    <a class="nav-item" href="#m8"><span class="ni-dot"></span>M8 · Get by ID</a>
+    <a class="nav-item" href="#m9"><span class="ni-dot"></span>M9 · Tambah Film</a>
+    <a class="nav-item" href="#m10"><span class="ni-dot"></span>M10 · Kode Duplikat <span class="ni-tag tag-err">409</span></a>
+    <a class="nav-item" href="#m11"><span class="ni-dot"></span>M11 · Update PUT</a>
+    <a class="nav-item" href="#m12"><span class="ni-dot"></span>M12 · Update PATCH</a>
+    <a class="nav-item" href="#m13"><span class="ni-dot"></span>M13 · Hapus Film</a>
+    <a class="nav-item" href="#m14"><span class="ni-dot"></span>M14 · ID Tidak Ada <span class="ni-tag tag-err">404</span></a>
+    <a class="nav-item" href="#m15"><span class="ni-dot"></span>M15 · Validasi 400 <span class="ni-tag tag-warn">400</span></a>
+
+    <div class="nav-section">📂 Categories API (C1–C7)</div>
+    <a class="nav-item" href="#c1"><span class="ni-dot"></span>C1 · Get Semua</a>
+    <a class="nav-item" href="#c2"><span class="ni-dot"></span>C2 · Filter Nama</a>
+    <a class="nav-item" href="#c3"><span class="ni-dot"></span>C3 · Get by ID</a>
+    <a class="nav-item" href="#c4"><span class="ni-dot"></span>C4 · Tambah</a>
+    <a class="nav-item" href="#c5"><span class="ni-dot"></span>C5 · Update PUT</a>
+    <a class="nav-item" href="#c6"><span class="ni-dot"></span>C6 · Update PATCH</a>
+    <a class="nav-item" href="#c7"><span class="ni-dot"></span>C7 · Hapus</a>
+
+    <div class="nav-section">Penutup</div>
+    <a class="nav-item" href="#referensi"><span class="ni-num">6</span>Referensi & Tips</a>
+  </div>
+</aside>
+
+<!-- ── KONTEN ── -->
+<main class="content">
+
+<!-- ANGGOTA KELOMPOK -->
+<div class="member-banner" id="kelompok">
+  <div class="member-top">
+    <div class="member-badge">👥 Kelompok 5</div>
+    <div class="member-course">
+      <div class="member-course-label">Mata Kuliah</div>
+      <div class="member-course-name">Integrasi Sistem · 2026</div>
+    </div>
+  </div>
+  <div class="member-title">🎬 RESTful API Film Movies & Categories</div>
+  <div class="member-subtitle">Laporan Ujian Akhir Semester — Node.js + Express.js</div>
+  <div class="member-grid">
+    <div class="member-card">
+      <div class="member-avatar">NF</div>
+      <div class="member-name">Nuzul Fadillah</div>
+      <div class="member-nim">2405903040066</div>
+    </div>
+    <div class="member-card">
+      <div class="member-avatar">RF</div>
+      <div class="member-name">Riccy Fatali Afianda</div>
+      <div class="member-nim">2405903040077</div>
+    </div>
+    <div class="member-card">
+      <div class="member-avatar">UM</div>
+      <div class="member-name">Umera</div>
+      <div class="member-nim">2405903040099</div>
+    </div>
+    <div class="member-card">
+      <div class="member-avatar">WZ</div>
+      <div class="member-name">Wilda Zuhrani</div>
+      <div class="member-nim">2405903040101</div>
+    </div>
+    <div class="member-card">
+      <div class="member-avatar">ZM</div>
+      <div class="member-name">Zahra Maulida</div>
+      <div class="member-nim">2405903040104</div>
+    </div>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-tag">📋 Laporan Praktik UAS</div>
+  <h1>Membangun <span>RESTful API</span><br>Manajemen Data Film</h1>
+  <p class="hero-desc">Implementasi lengkap RESTful API menggunakan Node.js dan Express untuk manajemen dua resource: <strong>Movies</strong> (data film) dan <strong>Categories</strong> (kategori genre), dilengkapi autentikasi API Key, validasi input, pagination, dan HATEOAS Level 3.</p>
+  <div class="tech-row">
+    <span class="tech-pill tp-cyan">🟢 Node.js</span>
+    <span class="tech-pill tp-violet">⚡ Express.js</span>
+    <span class="tech-pill tp-emerald">🔑 API Key Auth</span>
+    <span class="tech-pill tp-amber">🆔 UUID v4</span>
+    <span class="tech-pill tp-orange">📂 2 Resource</span>
+  </div>
+</div>
+
+<!-- 1. PENDAHULUAN -->
+<div class="sec" id="pendahuluan">
+  <div class="sec-header">
+    <div class="sec-num">1</div>
+    <h2>Pendahuluan & Konsep REST</h2>
+  </div>
+  <p>Project ini membangun backend <strong>RESTful API Film</strong> yang mengimplementasikan seluruh prinsip arsitektur REST. Dua resource utama: <code>/api/v1/movies</code> dan <code>/api/v1/categories</code>, masing-masing dilindungi autentikasi API Key.</p>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Prinsip REST</th><th>Implementasi</th><th>Contoh pada Project</th></tr></thead>
+      <tbody>
+        <tr><td>Penamaan Resource</td><td>Gunakan nomina jamak</td><td><code>/movies</code>, <code>/categories</code></td></tr>
+        <tr><td>HTTP Methods CRUD</td><td>Verb spesifik tiap operasi</td><td>GET · POST · PUT · PATCH · DELETE</td></tr>
+        <tr><td>API Versioning</td><td>Prefix versi pada URL</td><td><code>/api/v1/</code></td></tr>
+        <tr><td>Query Parameter</td><td>Filter & pagination via URL</td><td><code>?genre=Action&page=1&limit=5</code></td></tr>
+        <tr><td>HTTP Status Code</td><td>Kode sesuai hasil operasi</td><td>200, 201, 400, 401, 404, 409</td></tr>
+        <tr><td>Autentikasi</td><td>Header kustom API Key</td><td><code>X-API-Key: api-key-movies-2026</code></td></tr>
+        <tr><td>HATEOAS Level 3</td><td>_links di setiap response</td><td><code>"_links": {"self": {...}}</code></td></tr>
+        <tr><td>Stateless</td><td>Request independen, tanpa session</td><td>Tidak ada state di server</td></tr>
+        <tr><td>Idempotent</td><td>GET/PUT/DELETE konsisten jika diulang</td><td>DELETE kedua → 404 (tetap konsisten)</td></tr>
+        <tr><td>Validasi Input</td><td>Cek field wajib di server</td><td>400 Bad Request + detail error array</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- 2. ENVIRONMENT -->
+<div class="sec" id="environment">
+  <div class="sec-header">
+    <div class="sec-num">2</div>
+    <h2>Persiapan Environment</h2>
+  </div>
+  <div class="steps">
+    <div class="step-row">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="st">Verifikasi Node.js</div>
+        <div class="sd">Pastikan Node.js versi 18+ sudah terinstall:</div>
+        <div class="code-box" style="margin-top:8px">
+          <div class="code-bar"><div class="code-dots"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div></div><span class="code-fname">terminal</span><button class="copy-btn" onclick="doCopy(this)">Salin</button></div>
+          <pre>node --version   <span class="c"># minimal v18.x</span>
+npm --version</pre>
+        </div>
+      </div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="st">Install Semua Dependencies</div>
+        <div class="sd">Masuk ke folder <code>FILM MOVIES/</code> lalu jalankan:</div>
+        <div class="code-box" style="margin-top:8px">
+          <div class="code-bar"><div class="code-dots"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div></div><span class="code-fname">terminal</span><button class="copy-btn" onclick="doCopy(this)">Salin</button></div>
+          <pre>npm install</pre>
+        </div>
+        <div class="sd" style="margin-top:8px">Mengunduh: <code>express</code> (framework), <code>cors</code> (cross-origin), <code>uuid</code> (ID unik otomatis)</div>
+      </div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="st">Install Thunder Client di VS Code</div>
+        <div class="sd">Extensions (<code>Ctrl+Shift+X</code>) → cari <strong>Thunder Client</strong> → Install. Ikon petir ungu muncul di sidebar kiri VS Code, siap untuk pengujian API.</div>
+      </div>
+    </div>
+  </div>
+  <div class="callout callout-info">
+    <span class="callout-icon">🔑</span>
+    <span><strong>API Key:</strong> <code>api-key-movies-2026</code> — wajib dikirim melalui header <code>X-API-Key</code> pada semua endpoint protected.</span>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- 3. STRUKTUR -->
+<div class="sec" id="struktur">
+  <div class="sec-header">
+    <div class="sec-num">3</div>
+    <h2>Struktur Project</h2>
+  </div>
+  <div class="filetree">
+<span class="fd">FILM MOVIES/</span>
+├── <span class="fj">package.json</span>           <span class="fc">← konfigurasi, dependencies</span>
+├── <span class="fj">package-lock.json</span>
+├── .gitignore
+└── src/
+    ├── <span class="fj">server.js</span>            <span class="fc">← entry point Express, routing utama</span>
+    ├── data/
+    │   ├── <span class="fj">movies.js</span>        <span class="fc">← 5 data film awal (in-memory array)</span>
+    │   └── <span class="fj">categories.js</span>    <span class="fc">← 4 kategori awal (in-memory array)</span>
+    ├── middleware/
+    │   ├── <span class="fj">apiKey.js</span>        <span class="fc">← validasi X-API-Key → 401 jika gagal</span>
+    │   └── <span class="fj">logger.js</span>        <span class="fc">← log method, URL, durasi response</span>
+    └── routes/
+        ├── <span class="fj">movies.js</span>        <span class="fc">← handler CRUD /api/v1/movies</span>
+        └── <span class="fj">categories.js</span>    <span class="fc">← handler CRUD /api/v1/categories</span>
+  </div>
+
+  <h3>Alur Pemrosesan Request</h3>
+  <div class="flow">
+    <div class="flow-item"><div class="flow-n fn-primary">→</div><strong>Client</strong> <span style="color:var(--text2);font-size:13px;margin-left:4px">— Thunder Client / Postman / cURL</span></div>
+    <div class="flow-item"><div class="flow-n fn-muted">1</div><span style="font-size:13px"><strong>CORS Middleware</strong> <span style="color:var(--text3)">— izinkan akses lintas domain</span></span></div>
+    <div class="flow-item"><div class="flow-n fn-muted">2</div><span style="font-size:13px"><strong>JSON Parser</strong> <span style="color:var(--text3)">— ubah body request menjadi objek JavaScript</span></span></div>
+    <div class="flow-item"><div class="flow-n fn-muted">3</div><span style="font-size:13px"><strong>Logger Middleware</strong> <span style="color:var(--text3)">— catat method, URL, durasi ke terminal</span></span></div>
+    <div class="flow-item"><div class="flow-n fn-warning">4</div><span style="font-size:13px"><strong>API Key Auth</strong> <span style="color:var(--text3)">— blokir request ilegal dengan status 401</span></span></div>
+    <div class="flow-item"><div class="flow-n fn-muted">5</div><span style="font-size:13px"><strong>Route Handler</strong> <span style="color:var(--text3)">— CRUD logic, filter, validasi input, pagination</span></span></div>
+    <div class="flow-item"><div class="flow-n fn-success">✓</div><span style="font-size:13px"><strong>JSON Response</strong> <span style="color:var(--text3)">— status code + data + _links HATEOAS</span></span></div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- 4. KONSEP -->
+<div class="sec" id="konsep">
+  <div class="sec-header">
+    <div class="sec-num">4</div>
+    <h2>Penjelasan Konsep & Kode</h2>
+  </div>
+
+  <h3>HTTP Methods — Peran & Perbedaan</h3>
+  <div class="mgrid">
+    <div class="mcard">
+      <div class="mcard-top"><span class="mp GET">GET</span><strong style="font-size:13px">Ambil Data</strong><span class="idm idm-yes">Idempotent</span></div>
+      <div class="mcard-desc">Membaca data. Mendukung filter via query string dan pagination. Tidak mengubah data di server.</div>
+    </div>
+    <div class="mcard">
+      <div class="mcard-top"><span class="mp POST">POST</span><strong style="font-size:13px">Tambah Baru</strong><span class="idm idm-no">Non-Idempotent</span></div>
+      <div class="mcard-desc">Membuat resource baru. Wajib isi semua field. Mengirim ulang akan menambah data baru lagi.</div>
+    </div>
+    <div class="mcard">
+      <div class="mcard-top"><span class="mp PUT">PUT</span><strong style="font-size:13px">Full Update</strong><span class="idm idm-yes">Idempotent</span></div>
+      <div class="mcard-desc">Ganti <strong>seluruh</strong> data. Semua field wajib dikirim. Field kosong akan hilang/null.</div>
+    </div>
+    <div class="mcard">
+      <div class="mcard-top"><span class="mp PATCH">PATCH</span><strong style="font-size:13px">Partial Update</strong><span class="idm idm-yes">Idempotent</span></div>
+      <div class="mcard-desc">Update <strong>sebagian</strong> field saja. Field lain yang tidak dikirim tetap aman tidak berubah.</div>
+    </div>
+    <div class="mcard" style="grid-column:1/-1">
+      <div class="mcard-top"><span class="mp DELETE">DELETE</span><strong style="font-size:13px">Hapus Data</strong><span class="idm idm-yes">Idempotent</span></div>
+      <div class="mcard-desc">Menghapus resource. Delete pertama → 200 OK. Delete ulang pada ID sama → 404 Not Found. Kondisi akhir (data terhapus) tetap konsisten → idempotent terpenuhi.</div>
+    </div>
+  </div>
+
+  <h3>Format Response Standar</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:.75rem 0">
+    <div>
+      <div style="font-size:10px;font-weight:700;color:var(--emerald2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">✅ Sukses — 2xx</div>
+      <div class="code-box"><pre style="font-size:12px">{
+  <span class="key">"success"</span>: <span class="num">true</span>,
+  <span class="key">"message"</span>: <span class="str">"Berhasil"</span>,
+  <span class="key">"data"</span>: { ... },
+  <span class="key">"_links"</span>: {
+    <span class="key">"self"</span>: {
+      <span class="key">"href"</span>: <span class="str">"/api/v1/movies/id"</span>,
+      <span class="key">"method"</span>: <span class="str">"GET"</span>
+    }
+  }
+}</pre></div>
+    </div>
+    <div>
+      <div style="font-size:10px;font-weight:700;color:var(--rose2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">❌ Error — 4xx</div>
+      <div class="code-box"><pre style="font-size:12px">{
+  <span class="key">"success"</span>: <span class="num">false</span>,
+  <span class="key">"error"</span>: {
+    <span class="key">"code"</span>: <span class="num">400</span>,
+    <span class="key">"message"</span>: <span class="str">"Validasi gagal"</span>,
+    <span class="key">"details"</span>: [
+      <span class="str">"Judul wajib diisi"</span>
+    ]
+  }
+}</pre></div>
+    </div>
+  </div>
+
+  <h3>Struktur Data Film</h3>
+  <div class="code-box">
+    <div class="code-bar"><div class="code-dots"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div></div><span class="code-fname">src/data/movies.js — struktur objek</span></div>
+    <pre>{
+  <span class="key">"id"</span>: <span class="str">"uuid-v4-auto-generated"</span>,   <span class="c">// ID unik, dibuat otomatis saat POST</span>
+  <span class="key">"kode"</span>: <span class="str">"MOV001"</span>,              <span class="c">// Unik, tidak boleh duplikat (→ 409)</span>
+  <span class="key">"judul"</span>: <span class="str">"Laskar Pelangi"</span>,
+  <span class="key">"sutradara"</span>: <span class="str">"Riri Riza"</span>,
+  <span class="key">"tahun"</span>: <span class="num">2008</span>,
+  <span class="key">"genre"</span>: <span class="str">"Drama"</span>,
+  <span class="key">"createdAt"</span>: <span class="str">"15/6/2026, 08.00.00"</span>,
+  <span class="key">"updatedAt"</span>: <span class="str">"15/6/2026, 08.00.00"</span>
+}</pre>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- 5. SERVER -->
+<div class="sec" id="server">
+  <div class="sec-header">
+    <div class="sec-num">5</div>
+    <h2>Menjalankan Server</h2>
+  </div>
+  <div class="code-box">
+    <div class="code-bar"><div class="code-dots"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div></div><span class="code-fname">terminal — dari folder FILM MOVIES/</span><button class="copy-btn" onclick="doCopy(this)">Salin</button></div>
+    <pre>npm run dev</pre>
+  </div>
+  <p>Output terminal yang muncul jika server berhasil berjalan:</p>
+  <div class="code-box">
+    <div class="code-bar"><div class="code-dots"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div></div><span class="code-fname">server output</span></div>
+    <pre>🎬 RESTful API Movies & Categories
+🌐 Server berjalan di: http://localhost:3000
+📚 Dokumentasi API:  http://localhost:3000/api/docs
+
+🔑 API Key: api-key-movies-2026
+📋 Header:  X-API-Key</pre>
+  </div>
+  <div class="callout callout-success">
+    <span class="callout-icon">✅</span>
+    <span>Server aktif! Buka Thunder Client di VS Code dan ikuti panduan pengujian di bawah ini.</span>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- MOVIES TESTING -->
+<div class="sec" id="movies-test">
+  <div class="sec-header">
+    <div class="sec-num" style="background:linear-gradient(135deg,var(--primary),var(--sky))">🎬</div>
+    <h2>Pengujian Movies API</h2>
+  </div>
+  <div class="callout callout-info">
+    <span class="callout-icon">🔑</span>
+    <span>Semua endpoint <code>/api/v1/movies</code> membutuhkan header <code>X-API-Key: api-key-movies-2026</code> — kecuali M1 (root) dan M2 (docs)</span>
+  </div>
+
+  <!-- M1 -->
+  <div class="tcard" id="m1" data-id="1">
+    <div class="tc-head">
+      <div class="tc-meta">
+        <div class="tc-label">M1 <span style="color:var(--emerald2)">· Public</span></div>
+        <div class="tc-title">Akses Root Server</div>
+      </div>
+      <div class="tc-tags"><span class="sb s-pub">Public</span><span class="sb s200">200 OK</span></div>
+    </div>
+    <div class="tc-body">
+      <p>Pengujian awal konektivitas server tanpa autentikasi. Membuktikan server berjalan normal di <code>http://localhost:3000</code>.</p>
+      <div class="req-area">
+        <div class="req-line"><span class="rl-key">Method</span><span class="mp GET">GET</span></div>
+        <div class="req-line"><span class="rl-key">URL</span><div class="url-box"><span>http://localhost:3000/</span><button onclick="copyURL('http://localhost:3000/',this)">Salin</button></div></div>
+        <div class="req-line"><span class="rl-key">Headers</span><span style="font-size:12px;color:var(--text3)">Tidak ada</span></div>
+      </div>
+      <div class="code-box"><pre style="font-size:12px">{
+  <span class="key">"success"</span>: <span class="num">true</span>,
+  <span class="key">"message"</span>: <span class="str">"🎬 Selamat datang di RESTful API Movies & Categories!"</span>,
+  <span class="key">"version"</span>: <span class="str">"1.0.0"</span>
+}</pre></div>
+      <button class="done-btn" onclick="setDone(this,1)"><span class="done-ico">✓</span>Tandai Selesai</button>
+    </div>
+  </div>
+
+  <!-- M2 -->
+  <div class="tcard" id="m2" data-id="2">
+    <div class="tc-head">
+      <div class="tc-meta"><div class="tc-label">M2 · Public</div><div class="tc-title">Lihat Dokumentasi API</div></div>
+      <div class="tc-tags"><span class="sb s-pub">Public</span><span class="sb s200">200 OK</span></div>
+    </div>
+    <div class="tc-body">
+      <p>Akses endpoint dokumentasi untuk melihat semua endpoint tersedia, format body, query params, dan cara autentikasi.</p>
+      <div class="req-area">
+        <div class="req-line"><span class="rl-key">Method</span><span class="mp GET">GET</span></div>
+        <div class="req-line"><span class="rl-key">URL</span><div class="url-box"><span>http://localhost:3000/api/docs</span><button onclick="copyURL('http://localhost:3000/api/docs',this)">Salin</button></div></div>
+        <div class="req-line"><span class="rl-key">Headers</span><span style="font-size:12px;color:var(--text3)">Tidak ada</span></div>
+      </div>
+      <button class="done-btn" onclick="setDone(this,2)"><span class="done-ico">✓</span>Tandai Selesai</button>
+    </div>
+  </div>
+
+  <!-- M3 -->
+  <div class="tcard" id="m3" data-id="3">
+    <div class="tc-head">
+      <div class="tc-meta"><div class="tc-label">M3 · Security Test</div><div class="tc-title">Request Tanpa API Key → 401 Unauthorized</div></div>
+      <div class="tc-tags"><span class="sb s401">401</span></div>
+    </div>
+    <div class="tc-body">
+      <p>Kirim request ke endpoint movies <strong>tanpa</strong> header X-API-Key. Membuktikan middleware <code>apiKey.js</code> memblokir akses tidak sah.</p>
+      <div class="req-area">
+        <div class="req-line"><span class="rl-key">Method</span><span class="mp GET">GET</span></div>
+        <div class="req-line"><span class="rl-key">URL</span><div class="url-box"><span>http://localhost:3000/api/v1/movies</span><button onclick="copyURL('http://localhost:3000/api/v1/movies',this)">Salin</button></div></div>
+        <div class="req-line"><span class="rl-key">Headers</span><span style="font-size:12px;color:var(--rose2)">❌ Kosongkan — tidak kirim X-API-Key</span></div>
+      </div>
+      <div class="code-box"><pre style="font-size:12px">{
+  <span class="key">"success"</span>: <span class="num">false</span>,
+  <span class="key">"error"</span>: { <span class="key">"code"</span>: <span class="num">401</span>, <span class="key">"message"</span>: <span class="str">"API Key diperlukan. Kirim header: X-API-Key"</span> }
+}</pre></div>
+      <button class="done-btn" onclick="setDone(this,3)"><span class="done-ico">✓</span>Tandai Selesai</button>
+    </div>
+  </div>
+
+  <!-- M4 -->
+  <div class="tcard" id="m4" data-id="4">
+    <div class="tc-head">
+      <div class="tc-meta"><div class="tc-label">M4 · Authenticated</div><div class="tc-title">Get Semua Film</div></div>
+      <div class="tc-tags"><span class="sb s-auth">Auth</span><span class="sb s200">200 OK</span></div>
+    </div>
+    <div class="tc-body">
+      <p>Ambil seluruh data film. Response menyertakan array data, metadata pagination, dan HATEOAS _links.</p>
+      <div class="req-area">
+        <div class="req-line"><span class="rl-key">Method</span><span class="mp GET">GET</span></div>
+        <div class="req-line"><span class="rl-key">URL</span><div class="url-box"><span>http://localhost:3000/api/v1/movies</span><button onclick="copyURL('http://localhost:3000/api/v1/movies',this)">Salin</button></div></div>
+        <div class="req-line"><span class="rl-key">Headers</span><span class="hdr-text"><span class="hdr-k">X-API-Key:</span> <span class="hdr-v">api-key-movies-2026</span></span></div>
+      </div>
+      <button class="done-btn" onclick="setDone(this,4)"><span class="done-ico">✓</span>Tandai Selesai</button>
+    </div>
+  </div>
+
+  <!-- M5 -->
+  <div class="tcard" id="m5" data-id="5">
+    <div class="tc-head">
+      <div class="tc-meta"><div class="tc-label">M5 · Query Filter</div><div class="tc-title">Filter Film Berdasarkan Genre</div></div>
+      <div class="tc-tags"><span class="sb s-auth">Auth</span><span class="sb s200">200 OK</span></div>
+    </div>
+    <div class="tc-body">
+      <p>Saring film berdasarkan genre. Server menggunakan <code>req.query.genre</code> dengan pencocokan case-insensitive menggunakan <code>.toLowerCase()</code>.</p>
+      <div class="req-area">
+        <div class="req-line"><span class="rl-key">Method</span><span class="mp GET">GET</span></div>
+        <div class="req-line"><span class="rl-key">URL</span><div class="url-box"><span>http://localhost:3000/api/v1/movies?genre=Action</span><button onclick="copyURL('http://localhost:3000/api/v1/movies?genre=Action',this)">Salin</button></div></div>
+        <div class="req-line"><span class="rl-key">Headers</span><span class="hdr-text"><span class="hdr-k">X-API-Key:</span> <span class="hdr-v">api-key-movies-2026</span></span></div>
+      </div>
+      <div class="callout callout-info" style="margin-top:.5rem"><span class="callout-icon">💡</span><span>Coba juga: <code>?genre=Horror</code>, <code>?genre=Drama</code>, <code>?genre=Comedy</code></span></div>
+      <button class="done-btn" onclick="setDone(this,5)"><span class="done-ico">✓</span>Tandai Selesai</button>
+    </div>
+  </div>
+
+  <!-- M6 -->
+  <div class="tcard" id="m6" data-id="6">
+    <div class="tc-head">
+      <div class="tc-meta"><div class="tc-label">M6 · Query Filter</div><div class="tc-title">Filter Film Berdasarkan Tahun</div></div>
+      <div class="tc-tags"><span class="sb s-auth">Auth</span><span class="sb s200">200 OK</span></div>
+    </div>
+    <div class="tc-body">
+      <p>Filter berdasarkan tahun rilis. Server mengonversi <code>req.query.tahun</code> ke integer dengan <code>parseInt()</code> untuk perbandingan angka yang akurat.</p>
+      <div class="req-area">
+        <div class="req-line"><span class="rl-key">Method</span><span class="mp GET">GET</span></div>
+        <div class="req-line"><span class="rl-key">URL</span><div class="url-box"><span>http://localhost:3000/api/v1/movies?tahun=2019</span><button onclick="copyURL('http://localhost:3000/api/v1/movies?tahun=2019',this)">Salin</button></div></div>
+        <div class="req-line"><span class="rl-key">Headers</span><span class="hdr-text"><span class="hdr-k">X-API-Key:</span> <span class="hdr-v">api-key-movies-2026</span></span></div>
+      </div>
+      <button class="done-btn" onclick="setDone(this,6)"><span class="done-ico">✓</span>Tandai Selesai</button>
+    </div>
+  </div>
+
+  <!-- M7 -->
+  <div class="tcard" id="m7" data-id="7">
+    <div class="tc-head">
+      <div class="tc-meta"><div class="tc-label">M7 · Pagination</div><div class="tc-title">Pagination Data Film</div></div>
+      <div class="tc-tags"><span class="sb s-auth">Auth</span><span class="sb s200">200 OK</span></div>
+    </div>
+    <div class="tc-body">
+      <p>Uji fitur paginasi. Response menyertakan objek <code>pagination</code> berisi info halaman saat ini, total item, dan total halaman.</p>
+      <div class="req-area">
+        <div class="req-line"><span class="rl-key">Method</span><span class="mp GET">GET</span></div>
+        <div class="req-line"><span class="rl-key">URL</span><div class="url-box"><span>http://localhost:3000/api/v1/movies?page=1&limit=3</span><button onclick="copyURL('http://localhost:3000/api/v1/movies?page=1&limit=3',this)">Salin</button></div></div>
+        <div class="req-line"><span class="rl-key">Headers</span><span class="hdr-text"><span class="hdr-k">X-API-Key:</span> <span class="hdr-v">api-key-movies-2026</span></span></div>
+      </div>
+      <div class="code-box"><pre style="font-size:12px">{
+  <span class="key">"pagination"</span>: {
+    <span class="key">"currentPage"</span>: <span class="num">1</span>, <span class="key">"perPage"</span>: <span class="num">3</span>,
+    <span class="key">"totalItems"</span>: <span class="num">5</span>, <span class="key">"totalPages"</span>: <span class="num">2</span>
+  }
+}</pre></div>
+      <button class="done-btn" onclick="setDone(this,7)"><span class="done-ico">✓</span>Tandai Selesai</button>
+    </div>
+  </div>
+
+  <!-- M8 -->
+  <div class="tcard" id="m8" data-id="8">
+    <div class="tc-head">
+      <div class="tc-meta"><div class="tc-label">M8 · Get by ID</div><div class="tc-title">Get Film Berdasarkan ID</div></div>
+      <div class="tc-tags"><span class="sb s-auth">Auth</span><span class="sb s200">200 OK</span></div>
+    </div>
+    <div class="tc-body">
+      <p>Ambil satu film menggunakan UUID. Salin ID dari response M4 (field <code>id</code>) karena UUID berubah setiap server restart.</p>
+      <div class="req-area">
+        <div class="req-line"><span class="rl-key">Method</span><span class="mp GET">GET</span></div>
+        <div class="req-line"><span class="rl-key">URL</span><div class="url-box"><span>http://localhost:3000/api/v1/movies/<strong style="color:var(--primary2)">{id-dari-M4}</strong></span></div></div>
+        <div class="req-line"><span class="rl-key">Headers</span><span class="hdr-text"><span class="hdr-k">X-API-Key:</span> <span class="hdr-v">api-key-movies-2026</span></span></div>
+      </div>
+      <div class="callout callout-warn"><span class="callout-icon">⚠️</span><span>UUID berubah setiap server di-restart. Selalu ambil ID terbaru dari response M4.</span></div>
+      <button class="done-btn" onclick="setDone(this,8)"><span class="done-ico">✓</span>Tandai Selesai</button>
+    </div>
+  </div>
+
+  <!-- M9 -->
+  <div class="tcard" id="m9" data-id="9">
+    <div class="tc-head">
+      <div class="tc-meta"><div class="tc-label">M9 · Create</div><div class="tc-title">Tambah Film Baru (POST)</div></div>
+      <div class="tc-tags"><span class="sb s-auth">Auth</span><span class="sb s201">201 Created</span></div>
+    </div>
+    <div class="tc-body">
+      <p>Buat data film baru. Semua 5 field wajib diisi. ID dibuat otomatis dengan UUID v4. Pastikan kode belum pernah dipakai.</p>
+      <div class="req-area">
+        <div class="req-line"><span class="rl-key">Method</span><span class="mp POST">POST</span></div>
+        <div class="req-line"><span class="rl-key">URL</span><div class="url-box"><span>http://localhost:3000/api/v1/movies</span><button onclick="copyURL('http://localhost:3000/api/v1/movies',this)">Salin</button></div></div>
+        <div class="req-line"><span class="rl-key">Headers</span><span class="hdr-text"><span class="hdr-k">X-API-Key:</span> <span class="hdr-v">api-key-movies-2026</span></span></div>
+        <div class="req-line"><span class="rl-key">Headers</span><span class="hdr-text"><span class="hdr-k">Content-Type:</span> <span style="color:var(--sky2)">application/json</span></span></div>
+      </div>
+      <div class="code-box">
+        <div class="code-bar"><div class="code-dots"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div></div><span class="code-fname">Request Body</span><button class="copy-btn" onclick="doCopy(this)">Salin</button></div>
+        <pre style="font-size:12px">{
+  <span class="key">"kode"</span>: <span class="str">"MOV006"</span>,
+  <span class="key">"judul"</span>: <span class="str">"KKN di Desa Penari"</span>,
+  <span class="key">"sutradara"</span>: <span class="str">"Awi Suryadi"</span>,
+  <span class="key">"tahun"</span>: <span class="num">2022</span>,
+  <span class="key">"genre"</span>: <span class="str">"Horror"</span>
+}</pre>
+      </div>
+      <button class="done-btn" onclick="setDone(this,9)"><span class="done-ico">✓</span>Tandai Selesai</button>
+    </div>
+  </div>
+
+  <!-- M10 -->
+  <div class="tcard" id="m10" data-id="10">
+    <div class="tc-head">
+      <div class="tc-meta"><div class="tc-label">M10 · Conflict</div><div class="tc-title">POST Kode Duplikat → 409 Conflict</div></div>
+      <div class="tc-tags"><span class="sb s409">409</span></div>
+    </div>
+    <div class="tc-body">
+      <p>Kirim POST menggunakan kode yang sudah ada (MOV001). Server mendeteksi duplikat dan menolak dengan status 409 Conflict.</p>
+      <div class="req-area">
+        <div class="req-line"><span class="rl-key">Method</span><span class="mp POST">POST</span></div>
+        <div class="req-line"><span class="rl-key">URL</span><div class="url-box"><span>http://localhost:3000/api/v1/movies</span><button onclick="copyURL('http://localhost:3000/api/v1/movies',this)">Salin</button></div></div>
+      </div>
+      <div class="code-box">
+        <div class="code-bar"><div class="code-dots"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div></div><span class="code-fname">Body — kode sudah ada</span><button class="copy-btn" onclick="doCopy(this)">Salin</button></div>
+        <pre style="font-size:12px">{
+  <span class="key">"kode"</span>: <span class="str">"MOV001"</span>,
+  <span class="key">"judul"</span>: <span class="str">"Film Duplikat"</span>,
+  <span class="key">"sutradara"</span>: <span class="str">"Test"</span>,
+  <span class="key">"tahun"</span>: <span class="num">2024</span>,
+  <span class="key">"genre"</span>: <span class="str">"Drama"</span>
+}</pre>
+      </div>
+      <div class="code-box"><pre style="font-size:12px">{
+  <span class="key">"success"</span>: <span class="num">false</span>,
+  <span class="key">"error"</span>: { <span class="key">"code"</span>: <span class="num">409</span>, <span class="key">"message"</span>: <span class="str">"Film dengan kode \"MOV001\" sudah terdaftar"</span> }
+}</pre></div>
+      <button class="done-btn" onclick="setDone(this,10)"><span class="done-ico">✓</span>Tandai Selesai</button>
+    </div>
+  </div>
+
+  <!-- M11 -->
+  <div class="tcard" id="m11" data-id="11">
+    <div class="tc-head">
+      <div class="tc-meta"><div class="tc-label">M11 · Full Update</div><div class="tc-title">Update Seluruh Data Film (PUT)</div></div>
+      <div class="tc-tags"><span class="sb s-auth">Auth</span><span class="sb s200">200 OK</span></div>
+    </div>
+    <div class="tc-body">
+      <p>Ganti semua field film sekaligus. <strong>Wajib kirim 5 field lengkap</strong>. Jika ada yang terlewat, server tolak dengan 400 dan daftar field yang kurang.</p>
+      <div class="req-area">
+        <div class="req-line"><span class="rl-key">Method</span><span class="mp PUT">PUT</span></div>
+        <div class="req-line"><span class="rl-key">URL</span><div class="url-box"><span>http://localhost:3000/api/v1/movies/<strong style="color:var(--primary2)">{id}</strong></span></div></div>
+        <div class="req-line"><span class="rl-key">Headers</span><span class="hdr-text"><span class="hdr-k">X-API-Key:</span> <span class="hdr-v">api-key-movies-2026</span></span></div>
+      </div>
+      <div class="code-box">
+        <div class="code-bar"><div class="code-dots"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div></div><span class="code-fname">Body — semua field wajib ada</span><button class="copy-btn" onclick="doCopy(this)">Salin</button></div>
+        <pre style="font-size:12px">{
+  <span class="key">"kode"</span>: <span class="str">"MOV003"</span>,
+  <span class="key">"judul"</span>: <span class="str">"Pengabdi Setan 2: Communion"</span>,
+  <span class="key">"sutradara"</span>: <span class="str">"Joko Anwar"</span>,
+  <span class="key">"tahun"</span>: <span class="num">2022</span>,
+  <span class="key">"genre"</span>: <span class="str">"Horror"</span>
+}</pre>
+      </div>
+      <button class="done-btn" onclick="setDone(this,11)"><span class="done-ico">✓</span>Tandai Selesai</button>
+    </div>
+  </div>
+
+  <!-- M12 -->
+  <div class="tcard" id="m12" data-id="12">
+    <div class="tc-head">
+      <div class="tc-meta"><div class="tc-label">M12 · Partial Update</div><div class="tc-title">Update Sebagian Field Film (PATCH)</div></div>
+      <div class="tc-tags"><span class="sb s-auth">Auth</span><span class="sb s200">200 OK</span></div>
+    </div>
+    <div class="tc-body">
+      <p>Perbarui hanya field tertentu. Field lain yang tidak dikirim tetap tidak berubah. Perbedaan utama dengan PUT.</p>
+      <div class="req-area">
+        <div class="req-line"><span class="rl-key">Method</span><span class="mp PATCH">PATCH</span></div>
+        <div class="req-line"><span class="rl-key">URL</span><div class="url-box"><span>http://localhost:3000/api/v1/movies/<strong style="color:var(--primary2)">{id}</strong></span></div></div>
+        <div class="req-line"><span class="rl-key">Headers</span><span class="hdr-text"><span class="hdr-k">X-API-Key:</span> <span class="hdr-v">api-key-movies-2026</span></span></div>
+      </div>
+      <div class="code-box">
+        <div class="code-bar"><div class="code-dots"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div></div><span class="code-fname">Body — hanya field yang berubah</span><button class="copy-btn" onclick="doCopy(this)">Salin</button></div>
+        <pre style="font-size:12px">{ <span class="key">"genre"</span>: <span class="str">"Action Thriller"</span> }</pre>
+      </div>
+      <button class="done-btn" onclick="setDone(this,12)"><span class="done-ico">✓</span>Tandai Selesai</button>
+    </div>
+  </div>
+
+  <!-- M13 -->
+  <div class="tcard" id="m13" data-id="13">
+    <div class="tc-head">
+      <div class="tc-meta"><div class="tc-label">M13 · Delete</div><div class="tc-title">Hapus Data Film (DELETE)</div></div>
+      <div class="tc-tags"><span class="sb s-auth">Auth</span><span class="sb s200">200 OK</span></div>
+    </div>
+    <div class="tc-body">
+      <p>Hapus film dari array menggunakan UUID. Server mengembalikan data film yang baru saja dihapus beserta _links ke koleksi.</p>
+      <div class="req-area">
+        <div class="req-line"><span class="rl-key">Method</span><span class="mp DELETE">DELETE</span></div>
+        <div class="req-line"><span class="rl-key">URL</span><div class="url-box"><span>http://localhost:3000/api/v1/movies/<strong style="color:var(--primary2)">{id}</strong></span></div></div>
+        <div class="req-line"><span class="rl-key">Headers</span><span class="hdr-text"><span class="hdr-k">X-API-Key:</span> <span class="hdr-v">api-key-movies-2026</span></span></div>
+      </div>
+      <button class="done-btn" onclick="setDone(this,13)"><span class="done-ico">✓</span>Tandai Selesai</button>
+    </div>
+  </div>
+
+  <!-- M14 -->
+  <div class="tcard" id="m14" data-id="14">
+    <div class="tc-head">
+      <div class="tc-meta"><div class="tc-label">M14 · Not Found</div><div class="tc-title">Get Film dengan ID Salah → 404</div></div>
+      <div class="tc-tags"><span class="sb s404">404</span></div>
+    </div>
+    <div class="tc-body">
+      <p>Coba akses film menggunakan ID yang tidak ada. Server mengembalikan 404 Not Found dengan pesan error yang jelas.</p>
+      <div class="req-area">
+        <div class="req-line"><span class="rl-key">Method</span><span class="mp GET">GET</span></div>
+        <div class="req-line"><span class="rl-key">URL</span><div class="url-box"><span>http://localhost:3000/api/v1/movies/id-salah-tidak-ada</span><button onclick="copyURL('http://localhost:3000/api/v1/movies/id-salah-tidak-ada',this)">Salin</button></div></div>
+        <div class="req-line"><span class="rl-key">Headers</span><span class="hdr-text"><span class="hdr-k">X-API-Key:</span> <span class="hdr-v">api-key-movies-2026</span></span></div>
+      </div>
+      <div class="code-box"><pre style="font-size:12px">{
+  <span class="key">"success"</span>: <span class="num">false</span>,
+  <span class="key">"error"</span>: { <span class="key">"code"</span>: <span class="num">404</span>, <span class="key">"message"</span>: <span class="str">"Film dengan ID \"id-salah-tidak-ada\" tidak ditemukan"</span> }
+}</pre></div>
+      <button class="done-btn" onclick="setDone(this,14)"><span class="done-ico">✓</span>Tandai Selesai</button>
+    </div>
+  </div>
+
+  <!-- M15 -->
+  <div class="tcard" id="m15" data-id="15">
+    <div class="tc-head">
+      <div class="tc-meta"><div class="tc-label">M15 · Validation</div><div class="tc-title">POST Field Tidak Lengkap → 400 Bad Request</div></div>
+      <div class="tc-tags"><span class="sb s400">400</span></div>
+    </div>
+    <div class="tc-body">
+      <p>Kirim POST tanpa semua field wajib. Server memvalidasi input dan mengembalikan 400 disertai array detail field yang belum diisi.</p>
+      <div class="req-area">
+        <div class="req-line"><span class="rl-key">Method</span><span class="mp POST">POST</span></div>
+        <div class="req-line"><span class="rl-key">URL</span><div class="url-box"><span>http://localhost:3000/api/v1/movies</span><button onclick="copyURL('http://localhost:3000/api/v1/movies',this)">Salin</button></div></div>
+      </div>
+      <div class="code-box">
+        <div class="code-bar"><div class="code-dots"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div></div><span class="code-fname">Body — field tidak lengkap</span><button class="copy-btn" onclick="doCopy(this)">Salin</button></div>
+        <pre style="font-size:12px">{ <span class="key">"judul"</span>: <span class="str">"Film Tanpa Kode"</span> }</pre>
+      </div>
+      <div class="code-box"><pre style="font-size:12px">{
+  <span class="key">"success"</span>: <span class="num">false</span>,
+  <span class="key">"error"</span>: {
+    <span class="key">"code"</span>: <span class="num">400</span>, <span class="key">"message"</span>: <span class="str">"Validasi gagal"</span>,
+    <span class="key">"details"</span>: [<span class="str">"Kode wajib diisi"</span>, <span class="str">"Sutradara wajib diisi"</span>, <span class="str">"Tahun wajib diisi"</span>, <span class="str">"Genre wajib diisi"</span>]
+  }
+}</pre></div>
+      <button class="done-btn" onclick="setDone(this,15)"><span class="done-ico">✓</span>Tandai Selesai</button>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- CATEGORIES TESTING -->
+<div class="sec" id="categories-test">
+  <div class="sec-header">
+    <div class="sec-num" style="background:linear-gradient(135deg,var(--amber),var(--orange))">📂</div>
+    <h2>Pengujian Categories API</h2>
+  </div>
+  <div class="callout callout-info">
+    <span class="callout-icon">🔑</span>
+    <span>Semua endpoint <code>/api/v1/categories</code> membutuhkan header <code>X-API-Key: api-key-movies-2026</code></span>
+  </div>
+
+  <!-- C1 -->
+  <div class="tcard" id="c1" data-id="16">
+    <div class="tc-head">
+      <div class="tc-meta"><div class="tc-label">C1 · Authenticated</div><div class="tc-title">Get Semua Kategori</div></div>
+      <div class="tc-tags"><span class="sb s-auth">Auth</span><span class="sb s200">200 OK</span></div>
+    </div>
+    <div class="tc-body">
+      <p>Ambil seluruh kategori film. Tersedia 4 data awal: Action, Drama, Comedy, Horror.</p>
+      <div class="req-area">
+        <div class="req-line"><span class="rl-key">Method</span><span class="mp GET">GET</span></div>
+        <div class="req-line"><span class="rl-key">URL</span><div class="url-box"><span>http://localhost:3000/api/v1/categories</span><button onclick="copyURL('http://localhost:3000/api/v1/categories',this)">Salin</button></div></div>
+        <div class="req-line"><span class="rl-key">Headers</span><span class="hdr-text"><span class="hdr-k">X-API-Key:</span> <span class="hdr-v">api-key-movies-2026</span></span></div>
+      </div>
+      <button class="done-btn" onclick="setDone(this,16)"><span class="done-ico">✓</span>Tandai Selesai</button>
+    </div>
+  </div>
+
+  <!-- C2 -->
+  <div class="tcard" id="c2" data-id="17">
+    <div class="tc-head">
+      <div class="tc-meta"><div class="tc-label">C2 · Filter</div><div class="tc-title">Filter Kategori Berdasarkan Nama</div></div>
+      <div class="tc-tags"><span class="sb s-auth">Auth</span><span class="sb s200">200 OK</span></div>
+    </div>
+    <div class="tc-body">
+      <p>Saring kategori menggunakan query parameter <code>?nama=</code> dengan pencarian case-insensitive.</p>
+      <div class="req-area">
+        <div class="req-line"><span class="rl-key">Method</span><span class="mp GET">GET</span></div>
+        <div class="req-line"><span class="rl-key">URL</span><div class="url-box"><span>http://localhost:3000/api/v1/categories?nama=Action</span><button onclick="copyURL('http://localhost:3000/api/v1/categories?nama=Action',this)">Salin</button></div></div>
+        <div class="req-line"><span class="rl-key">Headers</span><span class="hdr-text"><span class="hdr-k">X-API-Key:</span> <span class="hdr-v">api-key-movies-2026</span></span></div>
+      </div>
+      <button class="done-btn" onclick="setDone(this,17)"><span class="done-ico">✓</span>Tandai Selesai</button>
+    </div>
+  </div>
+
+  <!-- C3 -->
+  <div class="tcard" id="c3" data-id="18">
+    <div class="tc-head">
+      <div class="tc-meta"><div class="tc-label">C3 · Get by ID</div><div class="tc-title">Get Kategori Berdasarkan ID</div></div>
+      <div class="tc-tags"><span class="sb s-auth">Auth</span><span class="sb s200">200 OK</span></div>
+    </div>
+    <div class="tc-body">
+      <p>Ambil satu kategori menggunakan UUID yang didapat dari response C1.</p>
+      <div class="req-area">
+        <div class="req-line"><span class="rl-key">Method</span><span class="mp GET">GET</span></div>
+        <div class="req-line"><span class="rl-key">URL</span><div class="url-box"><span>http://localhost:3000/api/v1/categories/<strong style="color:var(--primary2)">{id-dari-C1}</strong></span></div></div>
+        <div class="req-line"><span class="rl-key">Headers</span><span class="hdr-text"><span class="hdr-k">X-API-Key:</span> <span class="hdr-v">api-key-movies-2026</span></span></div>
+      </div>
+      <button class="done-btn" onclick="setDone(this,18)"><span class="done-ico">✓</span>Tandai Selesai</button>
+    </div>
+  </div>
+
+  <!-- C4 -->
+  <div class="tcard" id="c4" data-id="19">
+    <div class="tc-head">
+      <div class="tc-meta"><div class="tc-label">C4 · Create</div><div class="tc-title">Tambah Kategori Baru (POST)</div></div>
+      <div class="tc-tags"><span class="sb s-auth">Auth</span><span class="sb s201">201 Created</span></div>
+    </div>
+    <div class="tc-body">
+      <p>Tambah kategori baru. Wajib isi <code>kode</code>, <code>nama</code>, dan <code>deskripsi</code>. Kode tidak boleh duplikat.</p>
+      <div class="req-area">
+        <div class="req-line"><span class="rl-key">Method</span><span class="mp POST">POST</span></div>
+        <div class="req-line"><span class="rl-key">URL</span><div class="url-box"><span>http://localhost:3000/api/v1/categories</span><button onclick="copyURL('http://localhost:3000/api/v1/categories',this)">Salin</button></div></div>
+        <div class="req-line"><span class="rl-key">Headers</span><span class="hdr-text"><span class="hdr-k">X-API-Key:</span> <span class="hdr-v">api-key-movies-2026</span></span></div>
+      </div>
+      <div class="code-box">
+        <div class="code-bar"><div class="code-dots"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div></div><span class="code-fname">Request Body</span><button class="copy-btn" onclick="doCopy(this)">Salin</button></div>
+        <pre style="font-size:12px">{
+  <span class="key">"kode"</span>: <span class="str">"CAT005"</span>,
+  <span class="key">"nama"</span>: <span class="str">"Thriller"</span>,
+  <span class="key">"deskripsi"</span>: <span class="str">"Film ketegangan dan suspense tinggi"</span>
+}</pre>
+      </div>
+      <button class="done-btn" onclick="setDone(this,19)"><span class="done-ico">✓</span>Tandai Selesai</button>
+    </div>
+  </div>
+
+  <!-- C5 -->
+  <div class="tcard" id="c5" data-id="20">
+    <div class="tc-head">
+      <div class="tc-meta"><div class="tc-label">C5 · Full Update</div><div class="tc-title">Update Seluruh Kategori (PUT)</div></div>
+      <div class="tc-tags"><span class="sb s-auth">Auth</span><span class="sb s200">200 OK</span></div>
+    </div>
+    <div class="tc-body">
+      <p>Ganti semua field kategori. Wajib kirim <code>kode</code>, <code>nama</code>, dan <code>deskripsi</code> secara lengkap.</p>
+      <div class="req-area">
+        <div class="req-line"><span class="rl-key">Method</span><span class="mp PUT">PUT</span></div>
+        <div class="req-line"><span class="rl-key">URL</span><div class="url-box"><span>http://localhost:3000/api/v1/categories/<strong style="color:var(--primary2)">{id}</strong></span></div></div>
+        <div class="req-line"><span class="rl-key">Headers</span><span class="hdr-text"><span class="hdr-k">X-API-Key:</span> <span class="hdr-v">api-key-movies-2026</span></span></div>
+      </div>
+      <div class="code-box">
+        <div class="code-bar"><div class="code-dots"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div></div><span class="code-fname">Body — semua field wajib</span><button class="copy-btn" onclick="doCopy(this)">Salin</button></div>
+        <pre style="font-size:12px">{
+  <span class="key">"kode"</span>: <span class="str">"CAT001"</span>,
+  <span class="key">"nama"</span>: <span class="str">"Action & Adventure"</span>,
+  <span class="key">"deskripsi"</span>: <span class="str">"Film aksi, petualangan, dan pertarungan seru"</span>
+}</pre>
+      </div>
+      <button class="done-btn" onclick="setDone(this,20)"><span class="done-ico">✓</span>Tandai Selesai</button>
+    </div>
+  </div>
+
+  <!-- C6 -->
+  <div class="tcard" id="c6" data-id="21">
+    <div class="tc-head">
+      <div class="tc-meta"><div class="tc-label">C6 · Partial Update</div><div class="tc-title">Update Sebagian Kategori (PATCH)</div></div>
+      <div class="tc-tags"><span class="sb s-auth">Auth</span><span class="sb s200">200 OK</span></div>
+    </div>
+    <div class="tc-body">
+      <p>Perbarui hanya deskripsi saja, tanpa mengubah kode dan nama. Contoh penggunaan PATCH yang tepat.</p>
+      <div class="req-area">
+        <div class="req-line"><span class="rl-key">Method</span><span class="mp PATCH">PATCH</span></div>
+        <div class="req-line"><span class="rl-key">URL</span><div class="url-box"><span>http://localhost:3000/api/v1/categories/<strong style="color:var(--primary2)">{id}</strong></span></div></div>
+        <div class="req-line"><span class="rl-key">Headers</span><span class="hdr-text"><span class="hdr-k">X-API-Key:</span> <span class="hdr-v">api-key-movies-2026</span></span></div>
+      </div>
+      <div class="code-box">
+        <div class="code-bar"><div class="code-dots"><div class="cd cd-r"></div><div class="cd cd-y"></div><div class="cd cd-g"></div></div><span class="code-fname">Body — field yang diubah saja</span><button class="copy-btn" onclick="doCopy(this)">Salin</button></div>
+        <pre style="font-size:12px">{ <span class="key">"deskripsi"</span>: <span class="str">"Film horor, thriller, dan misteri psikologis"</span> }</pre>
+      </div>
+      <button class="done-btn" onclick="setDone(this,21)"><span class="done-ico">✓</span>Tandai Selesai</button>
+    </div>
+  </div>
+
+  <!-- C7 -->
+  <div class="tcard" id="c7" data-id="22">
+    <div class="tc-head">
+      <div class="tc-meta"><div class="tc-label">C7 · Delete</div><div class="tc-title">Hapus Kategori (DELETE)</div></div>
+      <div class="tc-tags"><span class="sb s-auth">Auth</span><span class="sb s200">200 OK</span></div>
+    </div>
+    <div class="tc-body">
+      <p>Hapus satu kategori menggunakan UUID dari C1. Server mengembalikan data yang dihapus sebagai konfirmasi.</p>
+      <div class="req-area">
+        <div class="req-line"><span class="rl-key">Method</span><span class="mp DELETE">DELETE</span></div>
+        <div class="req-line"><span class="rl-key">URL</span><div class="url-box"><span>http://localhost:3000/api/v1/categories/<strong style="color:var(--primary2)">{id-dari-C1}</strong></span></div></div>
+        <div class="req-line"><span class="rl-key">Headers</span><span class="hdr-text"><span class="hdr-k">X-API-Key:</span> <span class="hdr-v">api-key-movies-2026</span></span></div>
+      </div>
+      <button class="done-btn" onclick="setDone(this,22)"><span class="done-ico">✓</span>Tandai Selesai</button>
+    </div>
+  </div>
+</div>
+
+<div class="divider"></div>
+
+<!-- REFERENSI -->
+<div class="sec" id="referensi">
+  <div class="sec-header">
+    <div class="sec-num" style="background:linear-gradient(135deg,var(--violet),var(--rose))">📚</div>
+    <h2>Referensi & Tips</h2>
+  </div>
+
+  <h3>Richardson Maturity Model</h3>
+  <div class="lv-grid">
+    <div class="lv-card"><div class="lv-n">0</div><div class="lv-name">POX</div><div class="lv-desc">Satu URL untuk semua operasi. Tidak RESTful.</div></div>
+    <div class="lv-card lv-on"><div class="lv-n">1</div><div class="lv-name">Resources</div><div class="lv-desc"><code>/movies</code> dan <code>/categories</code> sebagai URL spesifik</div></div>
+    <div class="lv-card lv-on"><div class="lv-n">2</div><div class="lv-name">HTTP Verbs</div><div class="lv-desc">GET POST PUT PATCH DELETE + status code standar</div></div>
+    <div class="lv-card lv-on" style="border-color:var(--primary);background:rgba(6,182,212,.1)"><div class="lv-n" style="color:var(--primary2)">3</div><div class="lv-name" style="color:var(--primary2)">HATEOAS</div><div class="lv-desc">Setiap response menyertakan <code>_links</code> navigasi</div></div>
+  </div>
+
+  <h3>Tabel Status Code</h3>
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>Kode</th><th>Nama</th><th>Kondisi Terjadi</th></tr></thead>
+      <tbody>
+        <tr><td><span class="sb s200">200</span></td><td>OK</td><td>GET, PUT, PATCH, DELETE berhasil</td></tr>
+        <tr><td><span class="sb s201">201</span></td><td>Created</td><td>POST berhasil membuat resource baru</td></tr>
+        <tr><td><span class="sb s400">400</span></td><td>Bad Request</td><td>Field wajib tidak lengkap dikirim</td></tr>
+        <tr><td><span class="sb s401">401</span></td><td>Unauthorized</td><td>API Key salah atau tidak dikirim</td></tr>
+        <tr><td><span class="sb s404">404</span></td><td>Not Found</td><td>ID tidak ditemukan atau endpoint salah</td></tr>
+        <tr><td><span class="sb s409">409</span></td><td>Conflict</td><td>Kode film/kategori sudah ada (duplikat)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Tips Penting</h3>
+  <div class="tip-card">
+    <div class="tip-top"><span class="tip-icon">💾</span><span class="tip-title">Data Sementara (In-Memory)</span></div>
+    <div class="tip-desc">Semua data disimpan di RAM (array JavaScript). Setiap restart server, data kembali ke kondisi awal dan UUID berubah semua.</div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-top"><span class="tip-icon">🆔</span><span class="tip-title">UUID Berubah Setiap Restart</span></div>
+    <div class="tip-desc">Selalu ambil ID terbaru dari response GET sebelum melakukan PUT, PATCH, atau DELETE. Jangan simpan UUID secara manual.</div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-top"><span class="tip-icon">🔄</span><span class="tip-title">Buktikan Sifat Idempotent</span></div>
+    <div class="tip-desc">Kirim PUT pada ID yang sama berkali-kali — hasilnya selalu sama. Kirim DELETE dua kali — pertama 200, kedua 404. Kondisi akhir tetap konsisten: idempotent.</div>
+  </div>
+  <div class="tip-card">
+    <div class="tip-top"><span class="tip-icon">🔐</span><span class="tip-title">Keamanan API Key</span></div>
+    <div class="tip-desc">Pada project nyata, simpan API Key di file <code>.env</code> dan tambahkan ke <code>.gitignore</code>. Jangan hardcode di source code yang masuk ke repository.</div>
+  </div>
+</div>
+
+<div class="footer">
+  <span>👥 Kelompok 5 · Integrasi Sistem 2026</span>
+  <span>RESTful API Film Movies & Categories</span>
+</div>
+
+</main>
+</div>
+
+<script>
+const done = new Set(), TOTAL = 22;
+
+function setDone(btn, id) {
+  if (done.has(id)) {
+    done.delete(id);
+    btn.classList.remove('done');
+    btn.innerHTML = '<span class="done-ico">✓</span>Tandai Selesai';
+    btn.closest('.tcard').classList.remove('done');
+    document.querySelector('.nav-item[href="#' + btn.closest('.tcard').id + '"]')?.classList.remove('checked');
+  } else {
+    done.add(id);
+    btn.classList.add('done');
+    btn.innerHTML = '<span class="done-ico">✓</span>Selesai ✓';
+    btn.closest('.tcard').classList.add('done');
+    document.querySelector('.nav-item[href="#' + btn.closest('.tcard').id + '"]')?.classList.add('checked');
+  }
+  const pct = done.size / TOTAL * 100;
+  document.getElementById('ptxt').textContent = done.size + '/' + TOTAL;
+  document.getElementById('pfill').style.width = pct + '%';
+}
+
+function doCopy(btn) {
+  const pre = btn.closest('.code-box').querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    btn.textContent = '✓ Tersalin';
+    btn.classList.add('ok');
+    setTimeout(() => { btn.textContent = 'Salin'; btn.classList.remove('ok'); }, 2000);
+  });
+}
+
+function copyURL(text, btn) {
+  navigator.clipboard.writeText(text).then(() => {
+    const o = btn.textContent;
+    btn.textContent = '✓';
+    setTimeout(() => btn.textContent = o, 2000);
+  });
+}
+
+const secs = document.querySelectorAll('.sec, .tcard');
+const navs = document.querySelectorAll('.nav-item');
+window.addEventListener('scroll', () => {
+  let cur = '';
+  secs.forEach(s => { if (window.scrollY >= s.offsetTop - 130) cur = s.id; });
+  navs.forEach(n => {
+    n.classList.remove('on');
+    if (n.getAttribute('href') === '#' + cur) n.classList.add('on');
+  });
+});
+</script>
+</body>
+</html>
